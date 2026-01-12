@@ -1,23 +1,29 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import Messages from "./Messages";
 import MessageInput from './MessageInput';
 import { TiMessages } from "react-icons/ti";
+import useConversation from '../../zustand/useConversation';
 
 const MessageContainer = () => {
 
-  const noChatSelected = true;
+  const {selectedConversation, setSelectedConversation} = useConversation()
+
+  useEffect(() => {
+    // cleanup function (unmount)
+    return () => setSelectedConversation(null) // Whenever <MessageContainer/> component is mounted react would store return function and runs it whenever component is unmounted
+  },[setSelectedConversation])
 
   return (
     <div className='md:min-w-112.5 flex flex-col'>
-      {noChatSelected ? <NoChatSelected /> : (
+      {!selectedConversation ? (<NoChatSelected />) : (
         <>
           {/* Header */}
           <div className='bg-slate-500 px-4 py-2 mb-2'>
-            <span className='label-text'>To:</span> <span className='text-gray-900 font-bold'>John doe</span>
+            <span className='label-text'>To:</span> <span className='text-gray-900 font-bold'>{selectedConversation.fullName}</span>
           </div>
 
           <Messages />
-          <MessageInput />
+          <MessageInput />   
         </>
       )}
 
