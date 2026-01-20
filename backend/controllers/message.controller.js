@@ -1,11 +1,12 @@
 import Conversation from "../models/conversation.model.js"
 import Message from "../models/message.model.js"
+import { getReceiverSocketId, io } from "../socket/socket.js"
 
 export const sendMessage = async (req, res) => {
     try {
-        const { message } = req.body
-        const { id: receiverId } = req.params
-        const senderId = req.user._id
+        const { message } = req.body;
+        const { id: receiverId } = req.params;
+        const senderId = req.user._id;
 
         let conversation = await Conversation.findOne({
             participants: { $all: [senderId, receiverId] },
@@ -27,13 +28,18 @@ export const sendMessage = async (req, res) => {
             conversation.messages.push(newMessage._id)
         }
 
-        // SOCKET IO Functionality will go here
-
         // await conversation.save()
         // await newMessage.save()
 
         // This will run in parallel
-        await Promise.all([conversation.save(), newMessage.save()])
+        await Promise.all([conversation.save(), newMessage.save()]);
+
+        // SOCKET IO Functionality will go here
+        const reveiverSocketId = getReceiverSocketId(receiverId);
+        if(reveiverSocketId){
+            // io.to(<socketId>).emit(<eventName>, <data>) is used to emit/send event to a specific client using socketId
+            io.to(reveiverSocketId).emit("newMessage", newMessage);
+        }
 
         res.status(201).json(newMessage);
 

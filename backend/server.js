@@ -8,8 +8,9 @@ import messageRoutes from "./routes/message.routes.js";
 import userRoutes from "./routes/user.routes.js"
 
 import connectToMongoDB from "./db/connectToMongoDB.js";
+import { app, server } from "./socket/socket.js";
 
-const app = express()
+// const app = express()
 const PORT = process.env.PORT || 5000;
 
 
@@ -26,7 +27,7 @@ app.get("/", (req, res) => {
 
 app.use(express.urlencoded({extended: true, limit: "16kb"})) 
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     connectToMongoDB();
     console.log(`Server is running on port ${PORT}`)
 });
